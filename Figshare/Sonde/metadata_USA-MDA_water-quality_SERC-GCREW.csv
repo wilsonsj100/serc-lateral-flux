@@ -1,0 +1,28 @@
+column,definition,unit,instrument,notes
+instrument_id,Instrument ID,NA,NA,NA
+id,ID associated with QAQC codes,NA,NA,NA
+timestamp_utc,UTC date and time,Y-m-d H:M:S,NA,NA
+sonde_battery_v,Sonde Battery (V),volts,EXO2 Sonde,NA
+bga_pe_ug_l,Phycoerythrin Concentration (µg/L),micrograms per liter,EXO2 Sonde,NA
+bga_pe_rfu,Phycoerythrin Concentration (RFU),relative fluorescence units,EXO2 Sonde,NA
+sonde_cable_v,Sonde Cable Power (V),volts,EXO2 Sonde,NA
+chlorophyll_rfu,Chlorophyll Concentration (RFU),relative fluorescence units,EXO2 Sonde,NA
+chlorophyll_ug_l,Chlorophyll Concentration (µg/L),micrograms per liter,EXO2 Sonde,NA
+conductivity_ms_cm,Conductivity (mS/cm),millisiemens per centimeter,EXO2 Sonde,Not corrected for temperature
+sonde_depth_m,Sonde Depth (m),meters,EXO2 Sonde,NA
+fdom_qsu,Fluorescent Dissolved Organic Matter (QSU),quinine sulfate units (parts per billion quinine sulfate),EXO2 Sonde,NA
+fdom_rfu,Fluorescent Dissolved Organic Matter (RFU),relative fluorescence units,EXO2 Sonde,NA
+nlf_conductivity_ms_cm,Non-Linear Function Conductivity (mS/cm),millisiemens per centimeter,EXO2 Sonde,Uses a non-linear function to compensate for temperature according to the ISO 7888 standard
+odo_local_percent,Local Dissolved Oxygen (% Saturation),percent,EXO2 Sonde,Not corrected for barometric pressure
+odo_mg_l,Dissolved Oxygen (mg/L),milligrams per liter,EXO2 Sonde,Corrected for temperature and barometric pressure
+odo_sat_percent,Dissolved Oxygen (% Saturation),percent,EXO2 Sonde,Corrected for temperature and barometric pressure
+ph,pH,pH,EXO2 Sonde,NA
+ph_mv,pH (mV),millivolts,EXO2 Sonde,Change in millivolts can give information about the condition and response of the pH sensor
+water_pressure_psia,Water Pressure (psia),pounds per square inch absolute,EXO2 Sonde,NA
+salinity_ppt,Salinity (ppt),parts per thousand,EXO2 Sonde,NA
+specific_conductivity_ms_cm,Specific Conductivity (mS/cm),millisiemens per centimeter,EXO2 Sonde,Corrected for temperature
+tds_mg_l,Total Dissolved Solids (mg/L),milligrams per liter,EXO2 Sonde,NA
+water_temperature_c,Water Temperature (°C),degrees Celsius,EXO2 Sonde,NA
+turbidity_fnu,Turbidity (FNU),Formazin Nephelometric Units,EXO2 Sonde,NA
+wiper_current_ma,Wiper Current (mA),milliamperes,EXO2 Sonde,NA
+wiper_position_v,Wiper Position (V),volts,EXO2 Sonde,NA

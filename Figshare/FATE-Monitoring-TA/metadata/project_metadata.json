@@ -1,0 +1,131 @@
+{
+    "data_submitter": [
+        {
+            "name": "Amanda Reynolds",
+            "affiliation": "Smithsonian Environmental Research Center",
+            "email": "reynoldsa@si.edu"
+        }
+    ],
+    "investigators": [
+        {
+            "name": "Amanda Reynolds",
+            "affiliation": "Smithsonian Environmental Research Center",
+            "researcher_id": "0009-0006-0645-9068",
+            "id_type": "ORCID"
+        },
+        {
+            "name": "Jim Muirhead",
+            "affiliation": "Smithsonian Environmental Research Center",
+            "researcher_id": "0000-0002-0264-3662",
+            "id_type": "ORCID"
+        },
+        {
+            "name": "Whitman Miller",
+            "affiliation": "Smithsonian Environmental Research Center",
+            "researcher_id": "0000-0003-0484-182X",
+            "id_type": "ORCID"
+        }
+    ],
+    "doi": "10.25573/serc.34736070",
+    "title": "Dataset: Water density corrected and uncorrected total alkalinity for the SERC Flume, 2023-2025",
+    "description": "This project involves measuring total alkalinity in the SERC Flume using both water density corrected (Gran Plot) and uncorrected (Gran Plot) methods over the period 2023-2025.",
+    "types_of_study": "Time Series",
+    "temporal_coverage": [
+        "2023-01-03",
+        "2025-12-04"
+    ],
+    "bounding_box_coverage": {
+        "xmin": -76.5465,
+        "xmax": -76.5465,
+        "ymin": 38.8749,
+        "ymax": 38.8749
+    },
+    "location": "SERC Flume",
+    "project_name": "FATE samples",
+    "total_alkalinity_density_corrected": {
+        "variable_abbreviation": [
+            "alk_umol_kgsw_avg",
+            "alk_umol_kgsw_sd"
+        ],
+        "units": "micromoles per kilogram seawater",
+        "observation_type": "Time Series",
+        "discrete_or_continuous": "discrete",
+        "insitu_or_manipulated": "insitu",
+        "measured_or_calculated": "measured",
+        "sampling_instrument": "",
+        "sampling_method": "",
+        "analyzing_method": "Gran Plot and corrected for water density",
+        "calibration_info": {
+            "technique": "",
+            "frequency": "",
+            "crm_info": {
+                "crm_manufacturer": "",
+                "crm_batch_number": ""
+            }
+        },
+        "preservative": "",
+        "type_of_titration": "",
+        "cell_type": "closed",
+        "curve_fitting_method": "",
+        "magnitude_of_blank_correction": "",
+        "field_replicate_info": "2-4 reps",
+        "qc_steps_taken": "Samples with standard deviation exceeding threshold of 50 umol/kg seawater were eliminated",
+        "standard_uncertainty_relative": "0.516%",
+        "researcher": "Amanda Reynolds"
+    },
+    "total_alkalinity_density_uncorrected": {
+        "variable_abbreviation": [
+            "alk_mmol_l_avg",
+            "alk_mmol_l_sd"
+        ],
+        "units": "millimoles per liter",
+        "observation_type": "Time Series",
+        "discrete_or_continuous": "discrete",
+        "insitu_or_manipulated": "insitu",
+        "measured_or_calculated": "measured",
+        "sampling_instrument": "",
+        "sampling_method": "",
+        "analyzing_method": "Gran plot, but uncorrected for water density",
+        "calibration_info": {
+            "technique": "",
+            "frequency": "",
+            "crm_info": {
+                "crm_manufacturer": "",
+                "crm_batch_number": ""
+            }
+        },
+        "preservative": "",
+        "type_of_titration": "",
+        "cell_type": "closed",
+        "curve_fitting_method": "",
+        "magnitude_of_blank_correction": "",
+        "field_replicate_info": "2-4 reps",
+        "qc_steps_taken": "",
+        "standard_uncertainty_relative": "0.516%",
+        "researcher": "Amanda Reynolds"
+    },
+    "observed_properties": [
+        {
+            "abbreviation": "sal_ppt",
+            "full_variable_name": "salinity_ppt",
+            "units": "parts per thousand",
+            "measured": "measured",
+            "sampling_instrument": "YSI",
+            "sampling_method": "",
+            "analyzing_method": "",
+            "field_replicate_info": "1 rep",
+            "uncertainty": ""
+        },
+        {
+            "abbreviation": "h2o_temp_c",
+            "full_variable_name": "water_temperature_c",
+            "units": "degrees Celsius",
+            "measured": "measured",
+            "sampling_instrument": "",
+            "sampling_method": "",
+            "analyzing_method": "",
+            "field_replicate_info": "1 rep",
+            "uncertainty": ""
+        }
+    ]
+}
