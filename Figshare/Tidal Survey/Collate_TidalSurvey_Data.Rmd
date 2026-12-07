@@ -134,17 +134,6 @@ DIC_data1 <- DIC_data %>%
   group_by(Sample_ID) %>% 
   mutate(n = n()) %>% 
   filter(!(ISCO %in% "isco" & n == 2)) %>% 
-  # summarise( 
-  #   ic_mgL_sd = sd(as.numeric(ic_mgL), na.rm = TRUE),
-  #   ic_uM_sd = sd(as.numeric(ic_uM), na.rm = TRUE),
-  #   ic_mgL = mean(as.numeric(ic_mgL), na.rm = TRUE),
-  #   ic_uM = mean(as.numeric(ic_uM), na.rm = TRUE),
-  #   
-  #   # Take the first value of all OTHER columns not mentioned above
-  #   across(-c(ic_mgL, ic_mgL_sd, ic_uM, ic_uM_sd), first),
-  #   
-  #   .groups = "drop"
-  # ) %>% 
   filter(!str_detect(Sample_ID, "Pair")) %>% ##Remove paired test samples
   filter(!str_detect(Sample_ID, "INCUB")) %>% #Remove incubation samples
   mutate(Sample_ID = gsub("20232015", "20240215", Sample_ID)) %>% ##Fix incorrectly-entered dates
@@ -201,21 +190,23 @@ DIC_DOC <- DIC_DOC %>%
     TRUE ~ Sample_Type)) %>% 
   mutate(Sample_ID = gsub("LATT_GCW_T1_20240715_1100", "LATT_GCW_T1", Sample_ID)) %>% 
   mutate(Sample_ID = gsub("LATT_GCW_T2_20240715_1200", "LATT_GCW_T2", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("EST1_20240715_1730", "EST1", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("EST2_20240715_1730", "EST2", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("EST3_20240715_1730", "EST3", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("EST_20240718_1046", "EST4", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("EST_20240718_1521", "EST5", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("TR1_20240715_1530", "TR1", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("TR2_20240717_1130", "TR2", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("UP1-FW1_20240715_1500", "UP1", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("UP2-FW1_20240715_1515", "UP2", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("WC1_20240715_1600", "WC1", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("WC2_20240715_1630", "WC2", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("WE1_20240715_1650", "WE1", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("WE2_20240715_1730", "WE2", Sample_ID)) %>% 
-  mutate(Sample_ID = gsub("WE3_20240718_0730", "WE3", Sample_ID)) %>% 
+  mutate(Sample_ID = gsub("EST1_20240715_1730", "EST1", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("EST2_20240715_1730", "EST2", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("EST3_20240715_1730", "EST3", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("EST_20240718_1046", "EST4", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("EST_20240718_1521", "EST5", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("TR1_20240715_1530", "TR1", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("TR2_20240717_1130", "TR2", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("UP1-FW1_20240715_1500", "UP1", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("UP2-FW1_20240715_1515", "UP2", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("WC1_20240715_1600", "WC1", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("WC2_20240715_1630", "WC2", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("WE1_20240715_1650", "WE1", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("WE2_20240715_1730", "WE2", Sample_ID)) %>%
+  mutate(Sample_ID = gsub("WE3_20240718_0730", "WE3", Sample_ID)) %>%
   mutate(Sample_ID = gsub("WE4_20240718_0745", "WE4", Sample_ID)) %>% 
+  
+  rename(sample_name = Sample_ID) %>% 
   
   select(-c(Sample_Type, Date, Time_Local, Time_EST))
 
@@ -223,13 +214,10 @@ DIC_DOC <- DIC_DOC %>%
 
 
 #Read in and collate all the files in the TA Processed Data folder 
-```{#r}
+```{r}
 
-files <- list.files(path = "../../Tidal_Surveys/Processed_Data", pattern = "TA.*\\.csv$", full.names = TRUE, recursive = TRUE)
+files <- list.files(path = "../../Tidal_Surveys/Processed_Data", pattern = "ta_processed.*\\.csv$", full.names = TRUE, recursive = TRUE)
 files
-
-data1 <- read_csv(files[1], id = "filename", col_types = cols(.default = col_character()))
-colnames(data1)
 
 data_list <- lapply(files, function(f) {
   df <- read.csv(f, stringsAsFactors = FALSE)  # avoids factors
@@ -240,18 +228,26 @@ data_list <- lapply(files, function(f) {
 # Combine all files
 TA_data <- bind_rows(data_list)
 
-#remove the first unneeded column
-TA_data <- TA_data[, -which(names(TA_data) == "X")]
-
-##Match DIC/DOC columns names
+colnames(TA_data)
+##Clean data
 TA_data1 <- TA_data %>% 
-  mutate(Project = "FATE", 
-         TA_mmolL = Alk_GP_avg/1000, 
-         Date = mdy(date), 
-         Time = substr(time, 1, 5), 
-         location = gsub("Marsh_weir", "Flume", location)) %>% 
-  rename(Sample_Location = location) %>% 
-  select(Project, Date, Time, Sample_Location, sample_id, TA_mmolL)
+  ##Use non-isco samples if available but if not, use isco samples
+  ##Make a column for "isco"
+  ##If n > 1 then remove the isco sample 
+  mutate(ISCO = ifelse(str_detect(sample_name, "isco"), "isco", NA)) %>% 
+  mutate(sample_name = ifelse(str_detect(sample_name, "isco"), gsub("_isco", "", sample_name), sample_name)) %>% 
+  group_by(sample_name) %>% 
+  mutate(n = n()) %>% 
+  filter(!(ISCO %in% "isco" & n == 2)) %>% 
+  filter(!str_detect(sample_name, "Pair")) %>% ##Remove paired test samples
+  filter(!str_detect(sample_name, "INCUB")) %>% ##Remove incubation samples
+  
+  mutate(sample_name = gsub("EST-4_20240718-1046", "EST4", sample_name)) %>% 
+  mutate(sample_name = gsub("EST-5_20240718-1521", "EST5", sample_name)) %>% 
+  mutate(sample_name = gsub("-", "", sample_name)) %>% 
+  mutate(sample_name = gsub("GCW_SW", "Latt_GCW", sample_name)) %>% 
+  mutate(sample_name = ifelse(str_detect(sample_name, "EST|TR|UP|WC|WE"), paste0("Latt_GCW_", sample_name), sample_name)) %>% 
+  select(c("sample_id", "location", "project", "sample_type", "sample_name", "alk_umol_kgsw_avg", "alk_umol_kgsw_sd", "alk_umol_kgsw_n", "alk_mmol_l_avg", "alk_mmol_l_sd", "alk_mmol_l_n", "sal_ppt", "h2o_temp_c", "lat", "lon")) ##Select necessary columns
 
 ```
 
