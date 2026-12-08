@@ -179,7 +179,7 @@ if (all_present) {
 DIC_DOC <- merge(DOC_data1, DIC_data1, by = "Sample_ID", all = TRUE)
 
 ##Add missing metadata
-DIC_DOC <- DIC_DOC %>% 
+DIC_DOC1 <- DIC_DOC %>% 
   mutate(Date = case_when(
     str_detect(Sample_ID, "20240209") ~ as.Date("2024-02-09"), 
     str_detect(Sample_ID, "20240215") ~ as.Date("2024-02-15"), 
@@ -207,6 +207,7 @@ DIC_DOC <- DIC_DOC %>%
   mutate(Sample_ID = gsub("WE4_20240718_0745", "WE4", Sample_ID)) %>% 
   
   rename(sample_name = Sample_ID) %>% 
+  mutate(sample_name = toupper(sample_name)) %>% 
   
   select(-c(Sample_Type, Date, Time_Local, Time_EST))
 
@@ -247,17 +248,46 @@ TA_data1 <- TA_data %>%
   mutate(sample_name = gsub("-", "", sample_name)) %>% 
   mutate(sample_name = gsub("GCW_SW", "Latt_GCW", sample_name)) %>% 
   mutate(sample_name = ifelse(str_detect(sample_name, "EST|TR|UP|WC|WE"), paste0("Latt_GCW_", sample_name), sample_name)) %>% 
-  select(c("sample_id", "location", "project", "sample_type", "sample_name", "alk_umol_kgsw_avg", "alk_umol_kgsw_sd", "alk_umol_kgsw_n", "alk_mmol_l_avg", "alk_mmol_l_sd", "alk_mmol_l_n", "sal_ppt", "h2o_temp_c", "lat", "lon")) ##Select necessary columns
+  mutate(sample_name = toupper(sample_name)) %>% 
+  rename(sample_datetime_local = sample_datetime) %>% 
+  select(c("sample_id", "project", "sample_type", "sample_name", "sample_datetime_local", "sample_datetime_utc", "alk_umol_kgsw_avg", "alk_umol_kgsw_sd", "alk_umol_kgsw_n", "alk_mmol_l_avg", "alk_mmol_l_sd", "alk_mmol_l_n", "sal_ppt", "h2o_temp_c", "lat", "lon")) ##Select necessary columns
 
 ```
 
 ##Combine dataframes
-```{#r combine bottle data}
+```{r combine bottle data}
 
-DIC_DOC_TA <- merge(DIC_DOC, TA_data1, by = c("Project", "Date", "Time", "Sample_Location"), all = TRUE)
+##Remove bad sample
+DIC_DOC1 <- DIC_DOC1 %>% 
+  filter(sample_name != "LATT_GCW_T61")
 
-DIC_DOC_TA <- DIC_DOC_TA %>% 
-  rename(Time_Local = Time)
+#check to see if all samples are present in the metadata 
+all_present <- all(DIC_DOC1$sample_name %in% TA_data1$sample_name)
+
+if (all_present) {
+  message("***All sample IDs are present in TA data***")
+} else {
+  message("***Some sample IDs are missing from TA data***")
+  
+  # Optional: Which ones are missing?
+  missing_ids <- setdiff(DIC_DOC1$sample_name, TA_data1$sample_name)
+  print(missing_ids)
+}
+
+all_present <- all(TA_data1$sample_name %in% DIC_DOC1$sample_name)
+
+if (all_present) {
+  message("***All sample IDs are present in DIC/DOC data***")
+} else {
+  message("***Some sample IDs are missing from DIC/DOC data***")
+  
+  # Optional: Which ones are missing?
+  missing_ids <- setdiff(TA_data1$sample_name, DIC_DOC1$sample_name)
+  print(missing_ids)
+}
+
+##Combine DIC/DOC with TA data
+DIC_DOC_TA <- merge(DIC_DOC1, TA_data1, by = c("sample_name"), all = TRUE)
 
 ```
 
@@ -311,17 +341,20 @@ meta1 <- meta %>%
   filter(!str_detect(Sample_ID, "Pair")) %>% 
   filter(!str_detect(Sample_ID, "Dock")) %>% 
   filter(year(Date) < 2026) %>% 
-  mutate(Sample_ID = gsub("-", "", Sample_ID))
+  mutate(Sample_ID = gsub("-", "", Sample_ID)) %>% 
+  mutate(sample_location = ifelse(str_detect(Sample_ID, "TR|UP|WC|WE"), "GCW", "Flume"))%>% 
+  mutate(sample_location = ifelse(str_detect(Sample_ID, "EST"), "SERC Dock", sample_location))%>% 
+  rename(sample_name = Sample_ID) 
 
 ```
 
 ##Check if samples are in metadata
 ```{r}
 
-DIC_DOC$Sample_ID <- toupper(DIC_DOC$Sample_ID)
-meta1$Sample_ID <- toupper(meta1$Sample_ID)
+DIC_DOC_TA$sample_name <- toupper(DIC_DOC_TA$sample_name)
+meta1$sample_name <- toupper(meta1$sample_name)
 
-all_present <- all(DIC_DOC$Sample_ID %in% meta1$Sample_ID)
+all_present <- all(DIC_DOC_TA$sample_name %in% meta1$sample_name)
 
 if (all_present) {
   message("All sample IDs are present in metadata.")
@@ -329,12 +362,12 @@ if (all_present) {
   message("Some sample IDs are missing from metadata.")
   
   # Optional: Which ones are missing?
-  missing_ids <- setdiff(DIC_DOC$Sample_ID, meta1$Sample_ID)
+  missing_ids <- setdiff(DIC_DOC_TA$sample_name, meta1$sample_name)
   print(missing_ids)
 }
 
 
-all_present <- all(meta1$Sample_ID %in% DIC_DOC$Sample_ID)
+all_present <- all(meta1$sample_name %in% DIC_DOC_TA$sample_name)
 
 if (all_present) {
   message("All sample IDs are present in sample data")
@@ -342,13 +375,13 @@ if (all_present) {
   message("Some sample IDs are missing from sample data")
   
   # Optional: Which ones are missing?
-  missing_ids <- setdiff(meta1$Sample_ID, DIC_DOC$Sample_ID)
+  missing_ids <- setdiff(meta1$sample_name, DIC_DOC_TA$sample_name)
   print(missing_ids)
 }
 
 ##Merge data
-all_data <- DIC_DOC %>%
-  left_join(meta1, by = c("Sample_ID"))
+all_data <- DIC_DOC_TA %>%
+  left_join(meta1, by = c("sample_name"))
 
 ```
 
@@ -356,19 +389,21 @@ all_data <- DIC_DOC %>%
 ## Subset data and write out collated files
 ```{r, echo=FALSE}
 
-unique(all_data$Sample_Type)
-
 final_data <- all_data %>% 
   ##Change Sample Type
-  mutate(case_when(
-    Sample_Type == "EST" ~ "SW", 
-    Sample_Type == "FW" ~ "GW", 
+  mutate(sample_type = case_when(
     ISCO == "isco" ~ "ISCO", 
-    TRUE ~ Sample_Type
+    str_detect(sample_name, "GW_T") ~ "GW", 
+    str_detect(sample_name, "EST") ~ "SW", 
+    str_detect(sample_name, "FW|FS") ~ "GW", 
+    str_detect(sample_name, "SW") ~ "SW", 
+    str_detect(sample_name, "TR|UP|WC|WE|GW") ~ "PW", 
+    str_detect(sample_name, "_T") ~ "SW", 
+    TRUE ~ NA
   )) %>% 
   
   ##Lowercase column names
-  rename_with(tolower, .cols = c(Date, Time_Local, Time_EST, Sample_Location, Sample_Type, Notes)) %>% 
+  rename_with(tolower, .cols = c(Date, Time_Local, Time_EST, Notes)) %>% 
   
   ##Round data
   mutate(across(c(ic_mgL, ic_uM, npoc_mgL, npoc_mgL_sd, npoc_uM, npoc_uM_sd, tdn_mgL, tdn_mgL_sd, tdn_uM, tdn_uM_sd), ~ round (as.numeric(.x), digits = 2))) %>% 
@@ -387,22 +422,21 @@ final_data <- all_data %>%
     ic_flag == "value above cal curve" ~ "adl",
     TRUE ~ NA_character_ )) %>%
   
-  separate(Sample_ID, into = c("loc", "dateid", "type", "replicate"), sep = "_", extra = "merge", fill = "right") %>% 
+  separate(sample_name, into = c("loc", "dateid", "type", "replicate"), sep = "_", extra = "merge", fill = "right", remove = FALSE) %>% 
   mutate(replicate = ifelse(is.na(replicate), type, replicate)) %>% 
 
-  mutate(sample_location = "Flume", 
-         project = "Tidal Survey", 
-         lat = 38.874861, 
-         long = -76.546472) %>% 
+  select(sample_id, project, sample_name, sample_type, replicate, sample_datetime_local, sample_datetime_utc, sample_location, alk_umol_kgsw_avg, alk_umol_kgsw_sd, alk_umol_kgsw_n, alk_mmol_l_avg, alk_mmol_l_sd, alk_mmol_l_n, sal_ppt, h2o_temp_c, ic_mgL, ic_uM, ic_flag, npoc_mgL, npoc_mgL_sd, npoc_uM, npoc_uM_sd, npoc_flag, tdn_mgL, tdn_mgL_sd, tdn_uM, tdn_uM_sd, tdn_flag, notes)
+```
 
-  select(project, date, time_local, time_est, sample_location, lat, long, sample_type, replicate, ic_mgL, ic_uM, ic_flag, npoc_mgL, npoc_mgL_sd, npoc_uM, npoc_uM_sd, npoc_flag, tdn_mgL, tdn_mgL_sd, tdn_uM, tdn_uM_sd, tdn_flag, notes)
+##Export data
+```{r, echo=FALSE}
 
-final_data_2023 <- subset(final_data, year(date) == 2023)
-final_data_2024 <- subset(final_data, year(date) == 2024)
+final_data_2023 <- subset(final_data, year(sample_datetime_local) == 2023)
+final_data_2024 <- subset(final_data, year(sample_datetime_local) == 2024)
 
 ##Write out annual data files
-write.csv(final_data_2023, "Tidal_Survey_DIC_DOC_2023.csv", row.names = FALSE)
-write.csv(final_data_2024, "Tidal_Survey_DIC_DOC_2024.csv", row.names = FALSE)
+write.csv(final_data_2023, "Tidal_Survey_DIC_DOC_TA_2023.csv", row.names = FALSE)
+write.csv(final_data_2024, "Tidal_Survey_DIC_DOC_TA_2024.csv", row.names = FALSE)
 
 ```
 
@@ -413,7 +447,6 @@ colnames(final_data)
 
 #pull the column names from the all_dat1 dataframe and create a new dataframe with them
 dd <- data.frame(Column_Names = c(colnames(final_data)))
-dd
 
 dd$Unit <- ""
 dd$Definition <- ""
@@ -422,15 +455,23 @@ dd$data_type <- ""
 dd$Instrument_ifapplicable <- ""
 
 #add information about each line:
-dd$Definition <-       c("Project name", 
-                         "Date sample was collected (YYYY-MM-DD)", 
-                         "Local time when sample was collected (HH:MM)", 
-                         "Eastern Standard Time when sample was collected (HH:MM)", 
-                         "Sampling Location (Flume)", 
-                         "Latitude of sampling location", 
-                         "Longitude of sampling location", 
-                         "Sample Type (SW = Surface Water (hand collected and filtered immediately), ISCO = Surface Water collected by ISCO and filtered later, GW = Upland Groundwater well sample (5m well, unconfined aquifer), PW = Marsh Porewater (1m fully screened well))", 
+dd$Definition <-       c("Autogenerated incrementing ID of the sample in the database", 
+                         "Project under which the sample was collected", 
+                         "Name of the sample as entered in the system", 
+                         "Type of the sample; Standard/STD = seawater TA standard; SW or Sample = Surface Water (hand collected and filtered immediately);ISCO = Surface Water collected by ISCO and filtered later; GW = Upland Groundwater well sample (5m well, unconfined aquifer); PW = Marsh Porewater (1m fully screened well)", 
                          "Sample Replicate (Time or sample number)", 
+                         "Local datetime when sample was collected (YYYY-MM-DD HH:MM:SS)", 
+                         "UTC datetime when sample was collected (YYYY-MM-DD HH:MM:SS)", 
+                         "Location where sample was collected (Flume, GCW, SERC Dock)", 
+                         "Average alkalinity of the sample from Gran plot replicates corrected for water density, calculated by R scripts. Units are micromoles per kg of seawater", 
+                         "Standard deviation of the alkalinity of the sample from Gran plot replicates corrected for water density, calculated by R scripts. Units are micromoles per kg of seawater", 
+                         "Number of Gran plot replicates used to calculate the average alkalinity corrected for water density", 
+                         "Average alkalinity of the sample from Gran plot replicates not corrected for water density, calculated by R scripts. Units are millimoles per liter", 
+                         "Standard deviation of the alkalinity of the sample from Gran plot replicates not corrected for water density, calculated by R scripts. Units are millimoles per liter", 
+                         "Number of Gran plot replicates used to calculate the average alkalinity", 
+                         "Salinity of the sample in parts per thousand", 
+                         "Water temperature of the sample in degrees Celsius",
+
                          "Inorganic Carbon concentration (mg/L)", 
                          "Inorganic Carbon concentration (umol/L)", 
                          "Inorganic Carbon concentration flag (adl = above detection limit, bdl = below detection limit)", 
@@ -454,7 +495,15 @@ dd$Unit <-             c("NA",
                          "NA", 
                          "NA", 
                          "NA", 
+                         "umol/kg of seawater", 
+                         "umol/kg of seawater", 
                          "NA", 
+                         "mmol/L", 
+                         "mmol/L", 
+                         "NA", 
+                         "ppt", 
+                         "degrees Celsius",
+
                          "mg/L", 
                          "umol/L", 
                          "NA", 
@@ -474,11 +523,19 @@ dd$data_type <-        c("text",
                          "text", 
                          "text", 
                          "text", 
-                         "text",
+                         "text", 
+                         "datetime", 
+                         "datetime", 
+                         "text", 
                          "numeric", 
                          "numeric", 
-                         "text", 
-                         "text", 
+                         "numeric", 
+                         "numeric", 
+                         "numeric", 
+                         "numeric", 
+                         "numeric", 
+                         "numeric", 
+
                          "numeric", 
                          "numeric", 
                          "text", 
@@ -494,7 +551,7 @@ dd$data_type <-        c("text",
                          "text", 
                          "text")
 
-dd$Instrument_ifapplicable <-   c("NA", 
+dd$Instrument_ifapplicable <-   c("Titrator?", 
                          "NA", 
                          "NA", 
                          "NA", 
@@ -502,7 +559,16 @@ dd$Instrument_ifapplicable <-   c("NA",
                          "NA", 
                          "NA", 
                          "NA", 
-                         "NA", 
+                         
+                         "Titrator?", 
+                         "Titrator?", 
+                         "Titrator?", 
+                         "Titrator?", 
+                         "Titrator?", 
+                         "Titrator?", 
+                         "Instrument? Salinity of the sample in parts per thousand", 
+                         "Instrument? Water temperature of the sample in degrees Celsius",
+
                          "Shimadzu TOC", 
                          "Shimadzu TOC", 
                          "Shimadzu TOC", 
@@ -529,7 +595,7 @@ write.csv(dd, "dd.csv", row.names = FALSE,  fileEncoding = "UTF-8")
 
 #Create a text file that has the description of the data - This ideally should match the text that is in the data READ.ME 
 
-datadescription <- "These data are measurements of dissolved inorganic carbon, dissolved organic carbon, and total dissolved nitrogen concentrations were collected from surface waters, marsh porewaters, and upland groundwaters at the Smithsonian Environmental Research Center's Global Change Research Wetland (GCReW) in the Kirkpatrick Marsh along the Rhode River in Edgewater, MD, USA. Samples were collected roughly bi-weekly at random time points throuhout 2025. The surface waters were collected at the GCReW Flume through which a tidal creek flows, marsh porewaters were collected in 1m fully screen wells, and upland groundwater wells were up to 5m deep. Samples were collected by hand or with an ISCO automated water sampler. When collected by hand (surface, pore and groundwaters) were filtered immediately with 0.45 um syringe filters into combusted glass vials and kept on ice transport to fridge or freezer. When collected by ISCO, samples were held on ice inside the ISCO for up to 24hrs, then filtered with a 0.45 um syringe filter into combusted glass vials and kept on ice until refridgerated or frozen. Dissolved inorganic carbon samples were collected with no headspace in combusted 24mL vials and refridgerated until analyzed with a Shimadzu TOC using the IC method within one week of collection. Dissolved organic carbon and total nitrogen samples were collected in combuster, amber 40mL vials and frozen until analyzed with a Shimadzu TOC using the NPOC/TN method. **ADD TA HERE ***"
+datadescription <- "These data are measurements of dissolved inorganic carbon, dissolved organic carbon, total dissolved nitrogen, and total alkalinity concentrations collected from surface waters, marsh porewaters, and upland groundwaters at the Smithsonian Environmental Research Center's Global Change Research Wetland (GCReW) in the Kirkpatrick Marsh along the Rhode River in Edgewater, MD, USA. Samples were in August 2023, February 2024, and July 2024. The surface waters were collected at the GCReW Flume through which a tidal creek flows, marsh porewaters were collected in 1m fully screen wells, and upland groundwater wells were up to 5m deep. Samples were collected by hand or with an ISCO automated water sampler. When collected by hand (surface, pore and groundwaters) were filtered immediately with 0.45 um syringe filters into combusted glass vials and kept on ice transport to fridge or freezer. When collected by ISCO, samples were held on ice inside the ISCO for up to 24hrs, then filtered with a 0.45 um syringe filter into combusted glass vials and kept on ice until refrigerated or frozen. Dissolved inorganic carbon samples were collected with no headspace in combusted 24mL vials and refrigerated until analyzed with a Shimadzu TOC using the IC method within one week of collection. Dissolved organic carbon and total nitrogen samples were collected in combusted, amber 40mL vials and frozen until analyzed with a Shimadzu TOC using the NPOC/TN method. **ADD TA HERE ***"
 
 
 #write to a text file 
