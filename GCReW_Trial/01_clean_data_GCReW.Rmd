@@ -30,7 +30,7 @@ sensor_data <- read_parquet("combined-raw-data/sensor-data.parquet")
 
 # sensor_data <- read.csv("combined-raw-data/sensor-data.csv")
 
-sensor_data <- sensor_data %>% mutate_all(~ifelse(is.nan(.), NA, .))
+sensor_data <- sensor_data %>% mutate(across(everything(), ~replace(., is.nan(.), NA)))
 
 #sensor_data <- sensor_data%>%
   #mutate(Collection_Date=mdy(Collection_Date))%>%
