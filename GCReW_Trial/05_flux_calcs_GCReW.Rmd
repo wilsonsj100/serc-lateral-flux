@@ -323,11 +323,11 @@ p_month_DOC_flux2 <- ggplot(data_sum)+
   theme_light() 
 
 p_month_flux <- (p_month_DIC_flux/p_month_TA_flux/p_month_DOC_flux)+plot_layout(guides = "collect") +  plot_annotation(
-  title = 'with groundwater corection')
+  title = 'with groundwater correction')
 p_month_flux
 
 p_month_flux2 <- (p_month_DIC_flux2/p_month_TA_flux2/p_month_DOC_flux2)+plot_layout(guides = "collect") +  plot_annotation(
-  title = 'without groundwater corection')
+  title = 'without groundwater correction')
 p_month_flux2
 ```
 

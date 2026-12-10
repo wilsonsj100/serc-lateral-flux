@@ -23,7 +23,7 @@ library(swfscMisc)
 
 ```{r read data, include=FALSE}
 rm(list=ls())
-sensor_data <- read.csv("derived-data/all_data.csv")
+sensor_data <- read.csv("derived-data/all_data.csv") 
 if("X" %in% colnames(sensor_data))
 {sensor_data=select(sensor_data, -X)}
 source("flux_processing_functions.R")
@@ -198,7 +198,8 @@ A <- 86573 ##This is the marsh area?
 ##Average air temperature over 15 minute period (degC)
 ATemp2023 <- read_csv("raw-met-data/2023/GCW_W_20230101-20231231_wx-tempavg15_L1_v2-0.csv")
 ATemp2024 <- read_csv("raw-met-data/2024/GCW_W_20240101-20241231_wx-tempavg15_L1_v2-0.csv")
-ATemp <- bind_rows(ATemp2023, ATemp2024)
+ATemp2025 <- read_csv("raw-met-data/2025/GCW_W_20250101-20251231_wx-tempavg15_L1_v2-1.csv")
+ATemp <- bind_rows(ATemp2023, ATemp2024, ATemp2025)
 ATemp <- ATemp %>% 
   # filter(F_OOB != 1) %>% #Flag: out of instrumental bounds
   # filter(F_OOS != 1) %>% #Flag: sensor listed as out of service
@@ -228,7 +229,8 @@ plot(RH ~ TIMESTAMP, data = RH)
 ##Barometric pressure (mbar)
 BP2023 <- read_csv("raw-met-data/2023/GCW_W_20230101-20231231_wx-barpress15_L1_v2-0.csv")
 BP2024 <- read_csv("raw-met-data/2024/GCW_W_20240101-20241231_wx-barpress15_L1_v2-0.csv")
-BP <- bind_rows(BP2023, BP2024)
+BP2025 <- read_csv("raw-met-data/2025/GCW_W_20250101-20251231_wx-barpress15_L1_v2-1.csv")
+BP <- bind_rows(BP2023, BP2024, BP2025)
 BP <- BP %>% 
   # filter(F_OOB != 1) %>% #Flag: out of instrumental bounds
   # filter(F_OOS != 1) %>% #Flag: sensor listed as out of service
@@ -239,7 +241,8 @@ plot(BP ~ TIMESTAMP, data = BP)
 ##Wind speed (m/s)
 WSpd2023 <- read_csv("raw-met-data/2023/GCW_W_20230101-20231231_wx-windspeed15_L1_v2-0.csv")
 WSpd2024 <- read_csv("raw-met-data/2024/GCW_W_20240101-20241231_wx-windspeed15_L1_v2-0.csv")
-WSpd <- bind_rows(WSpd2023, WSpd2024)
+WSpd2025 <- read_csv("raw-met-data/2025/GCW_W_20250101-20251231_wx-windspeed15_L1_v2-1.csv")
+WSpd <- bind_rows(WSpd2023, WSpd2024, WSpd2025)
 WSpd <- WSpd %>% 
   # filter(F_OOB != 1) %>% #Flag: out of instrumental bounds
   # filter(F_OOS != 1) %>% #Flag: sensor listed as out of service
@@ -250,7 +253,8 @@ plot(WSpd ~ TIMESTAMP, data = WSpd)
 ## Average solar flux over 15 minute period (wx-slr-fd15)
 SolRad2023 <- read_csv("raw-met-data/2023/GCW_W_20230101-20231231_wx-slr-fd15_L1_v2-0.csv")
 SolRad2024 <- read_csv("raw-met-data/2024/GCW_W_20240101-20241231_wx-slr-fd15_L1_v2-0.csv")
-SolRad <- bind_rows(SolRad2023, SolRad2024)
+SolRad2025 <- read_csv("raw-met-data/2025/GCW_W_20250101-20251231_wx-slr-fd15_L1_v2-1.csv")
+SolRad <- bind_rows(SolRad2023, SolRad2024, SolRad2025)
 SolRad <- SolRad %>% 
   # filter(F_OOB != 1) %>% #Flag: out of instrumental bounds
   # filter(F_OOS != 1) %>% #Flag: sensor listed as out of service
@@ -276,6 +280,8 @@ TotPrcp <- TotPrcp %>%
          TotPrcp = precipBulk_mm) %>% 
   select(TIMESTAMP, TotPrcp)
 plot(TotPrcp ~ TIMESTAMP, data = TotPrcp)
+
+# max(TotPrcp$TIMESTAMP)
 
 
 ##Merge MET Station data
