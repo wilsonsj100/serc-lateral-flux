@@ -21,7 +21,14 @@ library(fuzzyjoin)
 ## Clean Sensor Data
 
 ```{r clean sensor data}
-sensor_data <- read.csv("combined-raw-data/sensor-data.csv")
+# Install if needed
+# install.packages("arrow")
+
+# Read the file into a tibble/data frame
+library(arrow)
+sensor_data <- read_parquet("combined-raw-data/sensor-data.parquet")
+
+# sensor_data <- read.csv("combined-raw-data/sensor-data.csv")
 
 sensor_data <- sensor_data %>% mutate_all(~ifelse(is.nan(.), NA, .))
 
