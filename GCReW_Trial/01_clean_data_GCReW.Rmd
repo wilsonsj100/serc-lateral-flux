@@ -39,7 +39,6 @@ sensor_data <- sensor_data%>%
   rename(DO = odo_mg_l, fDOM = fdom_qsu,  flow = index_velocity, #ORP = ORP_mV,
          S = salinity_ppt, H = water_depth, T = water_temperature_c, pH = ph)
 
-
 write.csv(sensor_data, "derived-data/sensor_data.csv")
 ```
 

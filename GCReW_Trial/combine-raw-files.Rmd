@@ -125,7 +125,7 @@ common_tz = "Etc/GMT+5"
 # sontek_chkplot
 
 
-sontek_files <- list.files(path = "../Figshare/Sontek", pattern = "Sontek.*L1.csv", full.names = TRUE)
+sontek_files <- list.files(path = "../Figshare/Sontek/L2_data", pattern = "Sontek.*L2.csv", full.names = TRUE)
 
 sontek <- lapply(sontek_files, function(f) {read.csv(f, colClasses = "character")}) %>%
   bind_rows()
@@ -259,11 +259,19 @@ dat <- full_join(
   exo %>% distinct(datetime, .keep_all = TRUE),
   sontek %>% distinct(datetime, .keep_all = TRUE),
   by = "datetime"
-)
+) %>% 
+  filter(datetime >= "2023-01-01 00:00:00") %>% 
+  filter(datetime <= "2025-12-31 23:23:59") 
 
 head(dat)
 
-write.csv(dat, "combined-raw-data/sensor-data.csv")
+# write.csv(dat, "combined-raw-data/sensor-data.csv")
+
+# Install if needed: install.packages("arrow")
+library(arrow)
+
+# Read CSV and save as Parquet
+write_parquet(dat, "combined-raw-data/sensor-data.parquet")
 
 
 ```
@@ -297,11 +305,10 @@ mon_data <- merge(mon_dic_doc, mon_TA, by = "sample_datetime_local", all = T) %>
 
 
 ##Tidal survey data
-ts_23 <- read.csv("raw-chem-data/Tidal_Survey_DIC_DOC_2023.csv")
-ts_24 <- read.csv("raw-chem-data/Tidal_Survey_DIC_DOC_2024.csv")
+ts_23 <- read.csv("raw-chem-data/Tidal_Survey_DIC_DOC_TA_2023.csv")
+ts_24 <- read.csv("raw-chem-data/Tidal_Survey_DIC_DOC_TA_2024.csv")
 ts_data <- bind_rows(ts_23, ts_24) %>% 
-  mutate(sample_datetime_local = paste0(date, time_local), 
-         sample_datetime_local = ymd_hm(sample_datetime_local, tz = "America/New_York")) %>% 
+  mutate(sample_datetime_local = ymd_hms(sample_datetime_local, tz = "America/New_York")) %>% 
   filter(sample_type == "SW")
 
 

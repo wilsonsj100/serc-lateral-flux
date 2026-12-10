@@ -246,14 +246,14 @@ all_data$year <- as.factor(all_data$year)
 all_data$datetime<-as.POSIXct(all_data$datetime)
 
 
-xbreak<-seq(as.POSIXct("2000-01-01"), as.POSIXct("2000-12-31"),"1 month")
-labels<-month(xbreak,label=TRUE)
-lims<-c(as.POSIXct('2000-01-01'), as.POSIXct('2000-12-31'))
-labels<-month(xbreak,label=TRUE)
+xbreak<-seq(as.POSIXct("2022-01-01"), as.POSIXct("2025-12-31"),"1 month")
+labels<-lubridate::month(xbreak,label=TRUE)
+lims<-c(as.POSIXct("2022-01-01"), as.POSIXct("2025-12-31"))
+labels<-lubridate::month(xbreak,label=TRUE)
 
 p1<- ggplot(data=all_data)+
   geom_point(aes(x=datetime,y=DIC,group=year,color = year),size=0.5)+
-  scale_colour_manual(values=c("darkblue", "deeppink4"))+ 
+  # scale_colour_manual(values=c("darkblue", "deeppink4"))+ 
   labs(x = "Month",
        y = expression(atop("DIC",paste("(",mu,"mol ","L"^-1,")"))),
        color = "year",
@@ -276,7 +276,7 @@ p1<- ggplot(data=all_data)+
 
 p2<- ggplot(data=all_data)+
   geom_point(aes(x=datetime,y=TA,group=year,color = year),size=0.5)+
-  scale_colour_manual(values=c("darkblue", "deeppink4"))+ 
+  # scale_colour_manual(values=c("darkblue", "deeppink4"))+ 
   labs(x = "Month",
        y = expression(atop("TA",paste("(",mu,"mol ","L"^-1,")"))),
        color = "year",
@@ -299,7 +299,7 @@ p2<- ggplot(data=all_data)+
 
 p3<- ggplot(data=all_data)+
   geom_point(aes(x=datetime,y=DOC,group=year,color = year),size=0.5)+
-  scale_colour_manual(values=c("darkblue", "deeppink4"))+ 
+  # scale_colour_manual(values=c("darkblue", "deeppink4"))+ 
   labs(x = "Month",
        y = expression(atop("DOC",paste("(",mu,"mol ","L"^-1,")"))),
        color = "year",
