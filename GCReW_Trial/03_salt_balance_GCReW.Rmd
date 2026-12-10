@@ -274,12 +274,24 @@ plot(SolRad ~ TIMESTAMP, data = SolRad)
 #   mutate(TotPrcp = TotPrcp*10) %>% # GCReW rain is in cm! Convert to mm
 # plot(TotPrcp ~ TIMESTAMP, data = TotPrcp)
 
-TotPrcp <- read_csv("raw-met-data/NEON_precip.csv")
-TotPrcp <- TotPrcp %>% 
+Neon_precip <- read_csv("raw-met-data/NEON_precip.csv")
+Neon_precip <- Neon_precip %>% 
   rename(TIMESTAMP = startDateTime, 
          TotPrcp = precipBulk_mm) %>% 
   select(TIMESTAMP, TotPrcp)
+
+# GCW_Prcp <- read_csv("raw-met-data/2025/GCW_W_20250101-20251231_wx-gcrew-rain15_L1_v2-1.csv")
+# GCW_Prcp <- GCW_Prcp %>% 
+#   rename(TotPrcp = Value) %>% 
+#   select(TIMESTAMP, TotPrcp) %>% 
+#   filter(TIMESTAMP > "2025-09-04 07:59:00")
+# 
+# TotPrcp <- rbind(Neon_precip, GCW_Prcp)
+
+TotPrcp <- Neon_precip
+
 plot(TotPrcp ~ TIMESTAMP, data = TotPrcp)
+
 
 # max(TotPrcp$TIMESTAMP)
 
