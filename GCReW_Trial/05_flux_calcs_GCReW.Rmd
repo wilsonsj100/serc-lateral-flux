@@ -322,13 +322,55 @@ p_month_DOC_flux2 <- ggplot(data_sum)+
   labs(y=ch3,x="",color="year")+
   theme_light() 
 
-p_month_flux <- (p_month_DIC_flux/p_month_TA_flux/p_month_DOC_flux)+plot_layout(guides = "collect") +  plot_annotation(
+p_month_flux <- (p_month_DIC_flux/p_month_TA_flux/p_month_DOC_flux)+ plot_layout(guides = "collect") +  plot_annotation(
   title = 'with groundwater correction')
 p_month_flux
 
 p_month_flux2 <- (p_month_DIC_flux2/p_month_TA_flux2/p_month_DOC_flux2)+plot_layout(guides = "collect") +  plot_annotation(
   title = 'without groundwater correction')
 p_month_flux2
+```
+
+#Plot the TA and DIC flux together - SJW figure use as preliminary figure for talks and such 
+```{r}
+#use this to plot the TA and DIC together for viz. 
+ch4<-expression(paste("Flux"," "," (","mol ","m"^-2," yr"^-1,")"))
+
+p_month_TA_DIC_flux2 <- ggplot(data_sum) +
+  geom_line(aes(x = month, y = DIC_flux_f, color = year,group = year, linetype = "DIC"), linewidth = 1) +
+  geom_point(aes(x = month, y = DIC_flux_f, color = year,shape = "DIC"), size = 3, alpha = 0.8) +
+  geom_line(aes(x = month, y = TA_flux_f, color = year,group = year, linetype = "TA"), linewidth = 1) +
+  geom_point(aes(x = month, y = TA_flux_f, color = year, shape = "TA"), size = 3, alpha = 0.8) +
+  scale_linetype_manual(
+    name = "Parameter",
+    values = c("DIC" = "solid", "TA" = "dashed")) +
+  scale_shape_manual(
+    name = "Parameter",
+    values = c("DIC" = 17, "TA" = 19)) +
+  scale_color_manual(  name = "Year",
+                       values = c(
+                         "2023" = "#21618C",
+                         "2024" = "#268F85",
+                         "2025" = "#719B75")) + 
+  labs(y = ch4, x = "", color = "Year", title="GCReW Groundwater Corrected TA and DIC Flux") +
+  theme_light() +
+  theme(legend.position = "bottom") + 
+  geom_ribbon(aes(
+      x = month,
+      ymin = pmin(DIC_flux_f, TA_flux_f),
+      ymax = pmax(DIC_flux_f, TA_flux_f),
+      group = year,
+      fill = year),
+    alpha = 0.15,
+    show.legend = FALSE) + 
+  scale_fill_manual(  name = "Year",
+                       values = c(
+                         "2023" = "#21618C",
+                         "2024" = "#268F85",
+                         "2025" = "#719B75" ))
+  
+  
+  p_month_TA_DIC_flux2
 ```
 
 
