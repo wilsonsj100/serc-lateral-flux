@@ -61,7 +61,6 @@ sensor_data$flow_land <- sensor_data$flow
 ```
 
 ## Monthly salt balance
-
 ```{r Monthly salt balance, eval=FALSE}
 #no overland flow correction for this site
 Qall_all<-sensor_data$flow_land
@@ -184,6 +183,53 @@ salt_balance_GW <- tibble(year=dates$year, month=dates$month, GW_m3s = Qr_TEF1)
 write.csv(salt_balance_GW, "derived-data/monthly_salt_balance_GW.csv",
           row.names = FALSE)
 ```
+##Trying to figure out why 2025 salt balance is all NAs
+```{#r}
+new <- sensor_data %>%
+  group_by(year, month) %>%
+  summarise(
+    n = n(),
+    n_NA_flow = sum(is.na(flow_land)),
+    n_NA_sal = sum(is.na(S)),
+    n_valid = sum(is.finite(flow_land) & is.finite(S)),
+    n_inflow = sum(flow_land > 0, na.rm = TRUE),
+    n_outflow = sum(flow_land < 0, na.rm = TRUE),
+    n_zero_sal = sum(S == 0, na.rm = TRUE),
+    n_sal_outside_bins = sum(S < 0 | S > 60, na.rm = TRUE),
+    min_sal = min(S, na.rm = TRUE),
+    max_sal = max(S, na.rm = TRUE),
+    .groups = "drop"
+  ) 
+
+new1 <- sensor_data %>%
+  group_by(year, month) %>%
+  summarise(
+    n_valid_in = sum(flow_land > 0 & is.finite(S) &
+                       is.finite(flow_land), na.rm = TRUE),
+    n_valid_out = sum(flow_land < 0 & is.finite(S) &
+                        is.finite(flow_land), na.rm = TRUE),
+    mean_sal_in = mean(S[which(flow_land > 0)], na.rm = TRUE),
+    mean_sal_out = mean(S[which(flow_land < 0)], na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  filter(year == 2025)
+
+TEF_check <- tibble(
+  year = dates$year,
+  month = dates$month,
+  q_net_in = q_net_in,
+  q_net_out = q_net_out,
+  s_net_in = s_net_in,
+  s_net_out = s_net_out,
+  Qr_wm1 = Qr_wm1,
+  Qr_wm2 = Qr_wm2,
+  Qr_TEF1 = Qr_TEF1
+)
+
+TEF_check %>%
+  filter(year == 2025) %>%
+  View()
+```
 
 ## ET and precip
 
@@ -280,15 +326,15 @@ Neon_precip <- Neon_precip %>%
          TotPrcp = precipBulk_mm) %>% 
   select(TIMESTAMP, TotPrcp)
 
-# GCW_Prcp <- read_csv("raw-met-data/2025/GCW_W_20250101-20251231_wx-gcrew-rain15_L1_v2-1.csv")
-# GCW_Prcp <- GCW_Prcp %>% 
-#   rename(TotPrcp = Value) %>% 
-#   select(TIMESTAMP, TotPrcp) %>% 
-#   filter(TIMESTAMP > "2025-09-04 07:59:00")
-# 
-# TotPrcp <- rbind(Neon_precip, GCW_Prcp)
+GCW_Prcp <- read_csv("raw-met-data/2025/GCW_W_20250101-20251231_wx-gcrew-rain15_L1_v2-1.csv")
+GCW_Prcp <- GCW_Prcp %>%
+  mutate(TotPrcp = Value * 10) %>% ##Convert precip from cm to mm
+  select(TIMESTAMP, TotPrcp) %>%
+  filter(TIMESTAMP > "2025-09-04 07:59:00")
 
-TotPrcp <- Neon_precip
+TotPrcp <- rbind(Neon_precip, GCW_Prcp)
+
+# TotPrcp <- Neon_precip
 
 plot(TotPrcp ~ TIMESTAMP, data = TotPrcp)
 
